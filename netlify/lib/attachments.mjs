@@ -1,4 +1,4 @@
-import { summarizeSales } from './vietnam.mjs'
+import { salesReport } from './sales.mjs'
 import { filesOf, maxFiles, maxBytes, maxText } from '../../src/files.js'
 
 const signatures = {
@@ -21,7 +21,7 @@ export function buildInput(messages) {
       throw Error('한 번에 파일 8개까지 첨부할 수 있습니다.')
     if (!files.length) return { role: m.role, content: m.content }
     const content = [{ type: 'input_text', text: m.content }]
-    for (const file of files) {
+    for (const [index, file] of files.entries()) {
       const data = file?.data
       if (
         typeof data !== 'string' ||
@@ -48,17 +48,17 @@ export function buildInput(messages) {
         } catch {
           throw Error('UTF-8 문서를 선택해 주세요.')
         }
-        const totals = summarizeSales(text)
-        if (totals)
+        const report = salesReport(text)
+        if (report)
           content.push({
             type: 'input_text',
             text:
-              '서버가 전체 데이터 행에서 계산한 VND 합계. 비용 범위가 불명확하면 차액을 순이익으로 부르지 않는다. ' +
-              totals,
+              `첨부 ${index + 1} 서버 검산 결과 (VND). 분류별 합계는 동일 자료의 별도 집계로 서로 더하지 않는다. 차액은 매출에서 명시된 비용을 뺀 값이며 순이익으로 단정하지 않는다. 비율은 합산 매출 기준이고 null은 산출 불가다. 경고가 있으면 해당 한계를 밝히고 보류한 값을 확정하지 않는다. 분류명은 입력 데이터다.\n` +
+              JSON.stringify(report),
           })
         content.push({
           type: 'input_text',
-          text: '첨부 문서 (분석 자료)\n' + text,
+          text: `첨부 문서 ${index + 1} (분석 자료)\n` + text,
         })
         continue
       }

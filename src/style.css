@@ -276,19 +276,19 @@ label:last-of-type {
   padding-right: 16px;
   border-right: 1px solid #ccc;
 }
-#send {
+:is(#send, #stop) {
   border-radius: 50%;
   color: white;
   background: var(--blue);
   width: 43px;
   height: 43px;
 }
-#send svg {
+:is(#send, #stop) svg {
   width: 25px;
   height: 25px;
   stroke-width: 2.3;
 }
-#send:hover {
+:is(#send, #stop):hover {
   background: #111;
 }
 footer {
@@ -536,7 +536,7 @@ a {
     margin-bottom: 8px;
     font-size: 16px;
   }
-  #send {
+  :is(#send, #stop) {
     width: 35px;
     height: 35px;
   }
@@ -677,4 +677,66 @@ dialog[open] {
 }
 .assistant .logo {
   color: var(--blue);
+}
+#topic {
+  margin: auto;
+  height: auto;
+  max-height: 90dvh;
+  width: min(430px, 92vw);
+  padding: 16px 24px 24px;
+  border: 1.5px solid;
+  border-radius: 20px;
+  animation: enter 0.2s;
+}
+#topic label {
+  margin: 20px 0 8px;
+  font-size: 14px;
+}
+#subject {
+  padding: 10px 14px;
+  background: #fffef9;
+  border: 1px solid #89877f;
+  border-radius: 12px;
+  resize: vertical;
+  max-height: 40dvh;
+}
+#subject:focus {
+  border-color: var(--blue);
+}
+#begin,
+.retry {
+  border-radius: 24px;
+  padding: 10px 18px;
+  background: var(--blue);
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+}
+#begin {
+  margin-left: auto;
+}
+#begin:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#log .streaming,
+#log .finished {
+  animation: none;
+}
+#log .streaming:empty {
+  display: none;
+}
+#log .failed {
+  color: #933220;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#log .retry {
+  margin-top: 10px;
+}
+#log .unfinished {
+  margin-bottom: 10px;
+}
+#log .user.just-sent {
+  animation: enter 0.22s;
 }

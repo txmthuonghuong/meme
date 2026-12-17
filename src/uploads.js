@@ -204,39 +204,3 @@ export function setupUploads({ notice, history, busy }) {
     },
   }
 }
-
-export function sendRequest(payload, notice, status) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest()
-    xhr.open('POST', '/.netlify/functions/chat')
-    xhr.setRequestHeader('Content-Type', 'application/json')
-    xhr.responseType = 'json'
-    xhr.timeout = 62000
-    xhr.onerror = () => reject(new TypeError())
-    xhr.ontimeout = () => reject(new DOMException('', 'TimeoutError'))
-    xhr.upload.onprogress = (e) => {
-      if (payload.messages.some((m) => m.files.length) && e.lengthComputable)
-        notice('업로드 중 ' + Math.round((e.loaded / e.total) * 100) + '%')
-    }
-    xhr.upload.onload = () => notice(status)
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300 && xhr.response?.answer)
-        return resolve(xhr.response)
-      reject(
-        Error(
-          xhr.response?.message ||
-            {
-              413: '첨부 파일의 용량을 줄여 주세요.',
-              429: '요청 한도를 초과했습니다.',
-              504: '시간이 초과되었습니다.',
-            }[xhr.status] ||
-            '서버 응답 오류입니다. 다시 시도해 주세요.',
-        ),
-      )
-    }
-    xhr.onreadystatechange = () => {
-      if (xhr.readyState === 2) notice(status)
-    }
-    xhr.send(JSON.stringify(payload))
-  })
-}

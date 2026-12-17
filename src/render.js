@@ -100,18 +100,7 @@ export function message(m, retry, notice) {
   }
   row.append(el('b', 'meme', 'logo'))
   const body = el('div', '', 'markdown')
-  body.innerHTML = DOMPurify.sanitize(md.render(m.content), {
-    FORBID_TAGS: ['style', 'img', 'iframe', 'object'],
-  })
-  const urls = new Set(m.sources?.map((s) => s.url))
-  for (const a of body.querySelectorAll('a')) {
-    if (!safe(a.href) || !urls.has(a.getAttribute('href')))
-      a.replaceWith(a.textContent)
-    else {
-      a.target = '_blank'
-      a.rel = 'noopener noreferrer'
-    }
-  }
+  renderMarkdown(body, m)
   const mode = { quick: 'Quick', deep: 'Deep Think', creative: 'Creative' }[
     m.mode
   ]
@@ -167,7 +156,26 @@ export function message(m, retry, notice) {
   if (gallery.childElementCount) row.append(gallery)
   const actions = el('div', '', 'line')
   actions.append(copyButton('답변 복사', m.content, notice))
-  if (retry) actions.append(action(RefreshCw, '다시 생성', retry))
+  if (retry) {
+    const regenerate = action(RefreshCw, '다시 생성', retry)
+    regenerate.className = 'regenerate'
+    actions.append(regenerate)
+  }
   row.append(actions)
   return row
+}
+
+export function renderMarkdown(body, m) {
+  body.innerHTML = DOMPurify.sanitize(md.render(m.content), {
+    FORBID_TAGS: ['style', 'img', 'iframe', 'object'],
+  })
+  const urls = new Set(m.sources?.map((s) => s.url))
+  for (const a of body.querySelectorAll('a')) {
+    if (!safe(a.href) || !urls.has(a.getAttribute('href')))
+      a.replaceWith(a.textContent)
+    else {
+      a.target = '_blank'
+      a.rel = 'noopener noreferrer'
+    }
+  }
 }

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>meme · Vietnam Business AI</title>
+    <title>meme · Vietnam Business Intelligence AI</title>
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
@@ -117,6 +117,24 @@
               <option value="creative">Creative</option></select
             ><i data-icon="ChevronDown"></i
           ></label>
+          <button
+            hidden
+            id="stop"
+            type="button"
+            aria-label="답변 중지"
+            title="답변 중지"
+          >
+            <svg viewBox="0 0 24 24">
+              <rect
+                x="5"
+                y="5"
+                width="14"
+                height="14"
+                rx="2"
+                fill="currentColor"
+              />
+            </svg>
+          </button>
           <button id="send" aria-label="전송">
             <i data-icon="ArrowUp"></i>
           </button>
@@ -131,6 +149,15 @@
         <i data-icon="X"></i>
       </button>
       <img alt="" />
+    </dialog>
+    <dialog id="topic" aria-labelledby="topic-title">
+      <div class="line">
+        <strong id="topic-title"></strong
+        ><button id="dismiss" aria-label="닫기"><i data-icon="X"></i></button>
+      </div>
+      <label for="subject" id="subject-label"></label>
+      <textarea id="subject" rows="3" maxlength="7700" required></textarea>
+      <button id="begin">질문 보내기 <i data-icon="ArrowUp"></i></button>
     </dialog>
   </body>
 </html>

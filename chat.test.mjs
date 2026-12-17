@@ -198,3 +198,96 @@ test('VND 매출 합계와 비용 차이, 잘못된 데이터 처리', async () 
   assert.equal(summarizeSales(header + 'A,12.5,200'), '')
   assert.equal(summarizeSales('revenue_usd,cost_vnd\n10,21000'), '')
 })
+
+test('SSE 조각을 UTF-8 경계와 관계없이 전달하고 인용을 보존한다', async (t) => {
+  process.env.OPENAI_API_KEY = 'local-unit-test-token'
+  const { events } = await import('./src/sse.js')
+  const text = '베트남 시장'
+  const citation = {
+    type: 'url_citation',
+    title: '링크',
+    url: 'https://example.org/',
+  }
+  const wire = [
+    { type: 'response.web_search_call.searching' },
+    { type: 'response.output_text.delta', delta: '베트남 ' },
+    { type: 'response.output_text.delta', delta: '시장' },
+    {
+      type: 'response.completed',
+      response: {
+        status: 'completed',
+        output: [
+          {
+            type: 'message',
+            role: 'assistant',
+            content: [{ type: 'output_text', text, annotations: [citation] }],
+          },
+        ],
+      },
+    },
+  ]
+    .map((e) => 'data: ' + JSON.stringify(e) + '\r\n\r\n')
+    .join('')
+  let calls = 0
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    calls++
+    const body = JSON.parse(options.body)
+    assert.equal(body.stream, true)
+    assert.equal(body.parallel_tool_calls, true)
+    return new Response(
+      new ReadableStream({
+        start(c) {
+          for (const byte of new TextEncoder().encode(wire))
+            c.enqueue(Uint8Array.of(byte))
+          c.close()
+        },
+      }),
+      { headers: { 'Content-Type': 'text/event-stream' } },
+    )
+  })
+  const res = await run({
+    stream: true,
+    mode: 'deep',
+    messages: [{ role: 'user', content: '베트남 시장 규모' }],
+  })
+  const output = []
+  const parse = events((item) => output.push(item))
+  for (const char of await res.text()) parse(char)
+  assert.equal(calls, 1)
+  assert.equal(output[0].text, '베트남 시장 자료 검색 중...')
+  assert.equal(
+    output
+      .filter((e) => e.type === 'delta')
+      .map((e) => e.text)
+      .join(''),
+    text,
+  )
+  assert.equal(output.at(-1).sources[0].url, citation.url)
+})
+test('스트림 조기 종료와 분할된 비밀 문자열 차단', async () => {
+  const { relay } = await import('./netlify/lib/stream.mjs')
+  for (const deltas of [['일부 응답'], ['일부', 'unit-test-', 'secret']]) {
+    const res = relay(
+      new Response(
+        deltas
+          .map(
+            (delta) =>
+              'data: ' +
+              JSON.stringify({ type: 'response.output_text.delta', delta }) +
+              '\n\n',
+          )
+          .join(''),
+      ),
+      { key: 'unit-test-secret', signal: new AbortController().signal },
+    )
+    const text = await res.text()
+    assert.match(text, /"type":"error"/)
+    assert.doesNotMatch(text, /unit-test-|secret/)
+  }
+})
+test('일반 개념과 아이디어는 검색 없이 처리하고 시장 통계는 검색한다', async () => {
+  const { intent } = await import('./src/intent.js')
+  assert.equal(intent('시장 점유율 계산법', 'auto'), 'auto')
+  assert.equal(intent('상품 마케팅 아이디어', 'auto'), 'auto')
+  assert.equal(intent('베트남 최신 환율', 'auto'), 'web')
+})

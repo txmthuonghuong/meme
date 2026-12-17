@@ -22,7 +22,7 @@ export const examples = [
 ]
 export function privateAnalysis(q) {
   return (
-    /(?:첨부|제공|내부|주어진).{0,18}(?:만으로|만\s*사용|자료만|파일만|데이터만)|검색\s*(?:없이|하지\s*마)|without (?:web )?search|only (?:use )?(?:the )?(?:attached|provided)|chỉ (?:dùng|sử dụng) (?:tệp|dữ liệu|tài liệu)/i.test(
+    /(?:첨부|제공|내부|주어진).{0,18}(?:만으로|만\s*사용|자료만|파일만|데이터만)|(?:검색|웹|인터넷)\s*(?:없이|하지\s*마)|외부\s*자료\s*없이|without (?:web )?search|only (?:use )?(?:the )?(?:attached|provided)|chỉ (?:dùng|sử dụng) (?:tệp|dữ liệu|tài liệu)/i.test(
       q,
     ) ||
     /^(?:다음을 한국어와 베트남어|translate\b|dịch\b|번역해)|(?:로|어)\s*번역해\s*줘/i.test(
@@ -31,6 +31,16 @@ export function privateAnalysis(q) {
   )
 }
 export function marketResearch(q) {
+  // Scope economic indicators to Vietnam unless the user explicitly asks for live data.
+  if (
+    /베트남|한[·-]?베|việt nam|viet\s*nam|hà nội|호찌민|호치민|하노이/iu.test(
+      q,
+    ) &&
+    /경제성장률|성장률|소비자물가|인플레이션|외국인직접투자|수출액|수입액|교역액|소매판매|산업 동향|소비 트렌드|통계|gdp|cpi|fdi|inflation|trade volume|retail sales|consumer trends|economic outlook|tăng trưởng|lạm phát|thống kê|xuất nhập khẩu|doanh thu bán lẻ/iu.test(
+      q,
+    )
+  )
+    return true
   return /시장(?:의)?\s*(?:규모|점유율|동향|진출|분석|조사)|경쟁사|진출 방식|환율|관세율|수출입\s*통계|market (?:size|share|entry|research|analysis)|exchange rates?|competitor analysis|(?:quy mô|phân tích|nghiên cứu|gia nhập) thị trường|thị phần|đối thủ cạnh tranh|tỷ giá|thuế suất/i.test(
     q,
   )

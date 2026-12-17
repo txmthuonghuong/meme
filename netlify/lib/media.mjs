@@ -78,8 +78,26 @@ export function sources(data) {
   for (const item of data.output) {
     for (const part of item.content || [])
       for (const a of part.annotations || []) {
-        if (a.type === 'url_citation' && /^https?:\/\//i.test(a.url))
-          urls.set(a.url, { title: a.title || a.url, url: a.url })
+        if (
+          a.type !== 'url_citation' ||
+          typeof a.url !== 'string' ||
+          !URL.canParse(a.url)
+        )
+          continue
+        const url = new URL(a.url)
+        if (
+          !['http:', 'https:'].includes(url.protocol) ||
+          url.username ||
+          url.password
+        )
+          continue
+        urls.set(a.url, {
+          title:
+            typeof a.title === 'string' && a.title.trim()
+              ? a.title
+              : url.hostname,
+          url: a.url,
+        })
       }
   }
   return [...urls.values()]
