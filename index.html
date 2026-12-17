@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>meme · AI 채팅</title>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <button id="menu" aria-label="대화 기록">
+        <i data-icon="PanelLeft"></i></button
+      ><button class="logo fresh">meme</button
+      ><button class="new fresh"><i data-icon="Plus"></i>새 대화</button>
+    </header>
+    <dialog>
+      <div class="line">
+        <strong>대화 기록</strong
+        ><button id="close" aria-label="닫기"><i data-icon="X"></i></button>
+      </div>
+      <p>첨부를 포함해 이 브라우저에 저장됩니다.</p>
+      <fieldset id="characters">
+        <legend>홈 일러스트</legend>
+        <label
+          ><input type="radio" name="character" value="muse" checked />파란 모자
+          소녀</label
+        >
+        <label><input type="radio" name="character" value="cat" />고양이</label>
+      </fieldset>
+      <div id="history"></div>
+    </dialog>
+    <main>
+      <section id="intro">
+        <div id="hero">
+          <div>
+            <h1>THINK<br />DIFFERENTLY<span>.</span></h1>
+            <p>Think deeply. Ask freely.</p>
+          </div>
+          <img
+            id="muse"
+            src="/muse.webp"
+            width="1000"
+            height="667"
+            alt="파란 모자를 쓰고 생각에 잠긴 소녀"
+          />
+          <button
+            hidden
+            class="mascot"
+            type="button"
+            aria-label="고양이 쓰다듬기"
+          >
+            <img
+              src="/cat.webp"
+              alt=""
+              width="1536"
+              height="1024"
+              draggable="false"
+            />
+            <span class="eye left"></span><span class="eye right"></span>
+            <svg class="heart" viewBox="0 0 56 50" aria-hidden="true">
+              <path
+                d="M27 46C18 38 1 27 3 14Q8 -5 27 12C39 -5 57 6 52 20Q47 34 27 46Z"
+                fill="#ff827c"
+                stroke="#251a19"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M10 17Q11 10 17 12"
+                fill="none"
+                stroke="white"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+        <aside>CURIOSITY &amp; ORIGINALITY</aside>
+        <div id="examples"></div>
+      </section>
+      <section id="log" role="log"></section>
+      <form>
+        <div role="status"></div>
+        <div id="preview" hidden></div>
+        <textarea
+          maxlength="8000"
+          rows="1"
+          aria-label="질문"
+          placeholder="무엇이든 물어보세요"
+        ></textarea>
+        <div class="line">
+          <div id="clip">
+            <input type="file" id="images" hidden multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"/>
+            <input type="file" id="camera" hidden accept="image/*" capture="environment"/>
+            <input type="file" id="documents" hidden multiple accept=".pdf,.txt,.md,.csv,.jpg,.jpeg,.png,.webp"/>
+            <button type="button" id="attach" aria-expanded="false" aria-controls="options" aria-label="파일 첨부"><i data-icon="Paperclip"></i></button>
+            <div id="options" hidden>
+              <button type="button" data-pick="images"><i data-icon="Images"></i>사진 및 이미지 추가</button>
+              <button type="button" data-pick="camera"><i data-icon="Camera"></i>사진 촬영</button>
+              <button type="button" data-pick="documents"><i data-icon="FilePlus"></i>파일 추가</button>
+              <button type="button" data-pick="draw"><i data-icon="Sparkles"></i>이미지 생성</button>
+              <small>최대 8개 · 대화당 3MB<br>JPG, PNG, WebP, PDF, TXT, MD, CSV</small>
+            </div>
+          </div>
+          <label
+            ><i data-icon="Globe"></i
+            ><select id="task" aria-label="도구">
+              <option value="auto">자동</option>
+              <option value="web">웹 검색</option>
+              <option value="photos">사진 검색</option>
+              <option value="draw">이미지 생성</option></select
+            ><i data-icon="ChevronDown"></i
+          ></label>
+          <label
+            ><i data-icon="Zap"></i
+            ><select id="mode" aria-label="답변 모드">
+              <option value="quick">Quick</option>
+              <option value="deep">Deep Think</option>
+              <option value="creative">Creative</option></select
+            ><i data-icon="ChevronDown"></i
+          ></label>
+          <button id="send" aria-label="전송">
+            <i data-icon="ArrowUp"></i>
+          </button>
+        </div>
+      </form>
+      <footer>
+        meme는 실수할 수 있어요. 중요한 정보는 다시 확인해 주세요.
+      </footer>
+    </main>
+    <dialog id="viewer" aria-label="첨부 이미지 확대">
+      <button type="button" aria-label="확대 닫기"><i data-icon="X"></i></button>
+      <img alt="">
+    </dialog>
+  </body>
+</html>
