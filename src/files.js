@@ -9,6 +9,9 @@ export function isImage(file) {
   return file.data.startsWith('data:image/')
 }
 export function sizeOf(file) {
-  const encoded = file.data.slice(file.data.indexOf(',')+1)
-  return encoded.length * 3 / 4 - (encoded.endsWith('==') ? 2 : encoded.endsWith('=') ? 1 : 0)
+  const encoded = file.data.slice(file.data.indexOf(',') + 1)
+  return (
+    (encoded.length * 3) / 4 -
+    (encoded.endsWith('==') ? 2 : encoded.endsWith('=') ? 1 : 0)
+  )
 }

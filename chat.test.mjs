@@ -93,3 +93,66 @@ test('수식과 코드 구분', async () => {
   assert.doesNotMatch(md.render('`$x$`'), /katex/)
   assert.doesNotMatch(md.render('$\\href{javascript:alert(0)}{click}$'), /<a /)
 })
+
+test('복수 첨부와 이전 대화의 파일을 순서대로 전달하고 형식과 한도를 검사한다', async () => {
+  const { buildInput } = await import('./netlify/lib/attachments.mjs')
+  const { readFile } = await import('node:fs/promises')
+  const image = {
+    data:
+      'data:image/webp;base64,' +
+      (await readFile('public/icons.webp')).toString('base64'),
+  }
+  const txt = {
+    data:
+      'data:text/plain;base64,' + Buffer.from('Xin chào').toString('base64'),
+  }
+  const pdf = {
+    data:
+      'data:application/pdf;base64,' +
+      Buffer.from('%PDF-1.7').toString('base64'),
+  }
+  const user = { role: 'user', content: '비교해 줘' }
+  const reply = { role: 'assistant', content: 'ok' }
+  const input = buildInput([
+    { ...user, file: image },
+    reply,
+    { ...user, files: [txt, image, pdf, image] },
+    reply,
+    user,
+  ])
+  assert.equal(input[0].content[1].image_url, image.data)
+  assert.deepEqual(
+    input[2].content.map((c) => c.type),
+    ['input_text', 'input_text', 'input_image', 'input_file', 'input_image'],
+  )
+  assert.match(input[2].content[1].text, /Xin chào/)
+  assert.equal(input[2].content[3].file_data, pdf.data)
+  assert.deepEqual(input[4], user)
+  for (const files of [
+    [{ data: 'https://example.org/' }],
+    Array(9).fill(image),
+    [{ data: txt.data.replace('text/plain', 'image/png') }],
+    [
+      {
+        data:
+          'data:text/plain;base64,' +
+          Buffer.alloc(65537, 65).toString('base64'),
+      },
+    ],
+  ]) {
+    assert.throws(() => buildInput([{ ...user, files }]))
+  }
+  assert.throws(() => buildInput([{ ...reply, files: [image] }]))
+  const big = {
+    data:
+      'data:application/pdf;base64,' +
+      Buffer.concat([Buffer.from('%PDF-'), Buffer.alloc(1600000)]).toString(
+        'base64',
+      ),
+  }
+  assert.throws(
+    () =>
+      buildInput([{ ...user, files: [big] }, reply, { ...user, files: [big] }]),
+    /3MB/,
+  )
+})

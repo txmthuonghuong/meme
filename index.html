@@ -88,16 +88,53 @@
         ></textarea>
         <div class="line">
           <div id="clip">
-            <input type="file" id="images" hidden multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"/>
-            <input type="file" id="camera" hidden accept="image/*" capture="environment"/>
-            <input type="file" id="documents" hidden multiple accept=".pdf,.txt,.md,.csv,.jpg,.jpeg,.png,.webp"/>
-            <button type="button" id="attach" aria-expanded="false" aria-controls="options" aria-label="파일 첨부"><i data-icon="Paperclip"></i></button>
+            <input
+              type="file"
+              id="images"
+              hidden
+              multiple
+              accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+            />
+            <input
+              type="file"
+              id="camera"
+              hidden
+              accept="image/*"
+              capture="environment"
+            />
+            <input
+              type="file"
+              id="documents"
+              hidden
+              multiple
+              accept=".pdf,.txt,.md,.csv,.jpg,.jpeg,.png,.webp"
+            />
+            <button
+              type="button"
+              id="attach"
+              aria-expanded="false"
+              aria-controls="options"
+              aria-label="파일 첨부"
+            >
+              <i data-icon="Paperclip"></i>
+            </button>
             <div id="options" hidden>
-              <button type="button" data-pick="images"><i data-icon="Images"></i>사진 및 이미지 추가</button>
-              <button type="button" data-pick="camera"><i data-icon="Camera"></i>사진 촬영</button>
-              <button type="button" data-pick="documents"><i data-icon="FilePlus"></i>파일 추가</button>
-              <button type="button" data-pick="draw"><i data-icon="Sparkles"></i>이미지 생성</button>
-              <small>최대 8개 · 대화당 3MB<br>JPG, PNG, WebP, PDF, TXT, MD, CSV</small>
+              <button type="button" data-pick="images">
+                <i data-icon="Images"></i>사진 및 이미지 추가
+              </button>
+              <button type="button" data-pick="camera">
+                <i data-icon="Camera"></i>사진 촬영
+              </button>
+              <button type="button" data-pick="documents">
+                <i data-icon="FilePlus"></i>파일 추가
+              </button>
+              <button type="button" data-pick="draw">
+                <i data-icon="Sparkles"></i>이미지 생성
+              </button>
+              <small
+                >최대 8개 · 대화당 3MB<br />JPG, PNG, WebP, PDF, TXT, MD,
+                CSV</small
+              >
             </div>
           </div>
           <label
@@ -127,8 +164,10 @@
       </footer>
     </main>
     <dialog id="viewer" aria-label="첨부 이미지 확대">
-      <button type="button" aria-label="확대 닫기"><i data-icon="X"></i></button>
-      <img alt="">
+      <button type="button" aria-label="확대 닫기">
+        <i data-icon="X"></i>
+      </button>
+      <img alt="" />
     </dialog>
   </body>
 </html>

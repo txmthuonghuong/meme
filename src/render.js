@@ -1,3 +1,4 @@
+import { filesOf, isImage } from './files'
 import DOMPurify from 'dompurify'
 import MarkdownIt from 'markdown-it'
 import math from './math.js'
@@ -48,13 +49,32 @@ function link(url, title) {
   a.rel = 'noopener noreferrer'
   return a
 }
+const viewer = document.querySelector('#viewer')
+const enlarged = viewer.querySelector('img')
+viewer.onclick = (e) => {
+  if (e.target !== enlarged) viewer.close()
+}
+enlarged.onclick = () => viewer.classList.toggle('expanded')
+viewer.onclose = () => {
+  viewer.classList.remove('expanded')
+  enlarged.removeAttribute('src')
+  enlarged.alt = ''
+}
 export function attachment(file) {
-  if (file.data.startsWith('data:application/pdf'))
-    return el('small', 'PDF · ' + file.name)
+  if (!isImage(file)) return el('small', file.name, 'document-name')
+  const button = el('button', '', 'zoom')
+  button.type = 'button'
+  button.setAttribute('aria-label', file.name + ' 확대')
   const img = el('img', '', 'thumb')
-  img.src = file.data
   img.alt = file.name
-  return img
+  img.src = file.data
+  button.append(img)
+  button.onclick = () => {
+    enlarged.src = file.data
+    enlarged.alt = file.name
+    viewer.showModal()
+  }
+  return button
 }
 function copyButton(label, text, notice) {
   return action(Copy, label, async () => {
@@ -69,8 +89,13 @@ function copyButton(label, text, notice) {
 export function message(m, retry, notice) {
   const row = el('article', '', m.role)
   if (m.role === 'user') {
-    if (m.file) row.append(attachment(m.file))
-    row.append(el('div', m.content))
+    const files = filesOf(m)
+    if (files.length) {
+      const strip = el('div', '', 'file-strip')
+      strip.append(...files.map(attachment))
+      row.append(strip)
+    }
+    if (!m.attachmentOnly) row.append(el('div', m.content))
     return row
   }
   row.append(el('b', 'meme', 'logo'))

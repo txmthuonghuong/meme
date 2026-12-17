@@ -1,5 +1,5 @@
-import {buildInput} from '../lib/attachments.mjs'
-import {filesOf} from '../../src/files.js'
+import { buildInput } from '../lib/attachments.mjs'
+import { filesOf } from '../../src/files.js'
 import { photos, sources } from '../lib/media.mjs'
 import { intent } from '../../src/intent.js'
 const usage = new Map()
@@ -40,7 +40,11 @@ export default async function chat(request, context) {
     return fail(400, '요청 오류', '대화 내용을 확인해 주세요.')
   }
   const modes = {
-    quick: ['none', 1200, '첫 문장에 답을 제시하고 필요한 근거와 예외만 간결하게 덧붙인다. 단순 질문에는 제목이나 맺음말을 생략한다.'],
+    quick: [
+      'none',
+      1200,
+      '첫 문장에 답을 제시하고 필요한 근거와 예외만 간결하게 덧붙인다. 단순 질문에는 제목이나 맺음말을 생략한다.',
+    ],
     deep: [
       'high',
       10000,
@@ -63,10 +67,13 @@ export default async function chat(request, context) {
     return fail(400, '길이 초과', '질문을 줄이거나 새 대화를 시작해 주세요.')
 
   let input
-  try { input=buildInput(messages) }
-  catch(error){return fail(400,'첨부 오류',error.message)}
+  try {
+    input = buildInput(messages)
+  } catch (error) {
+    return fail(400, '첨부 오류', error.message)
+  }
   const last = messages.at(-1)
-  const attached=filesOf(last).length>0
+  const attached = filesOf(last).length > 0
   const task = intent(last.content, body.task ?? 'auto', attached)
   if (!['web', 'photos', 'draw', 'auto'].includes(task))
     return fail(400, '도구 오류', '지원되지 않는 도구입니다.')

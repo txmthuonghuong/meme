@@ -1,3 +1,5 @@
+import { setupUploads, sendRequest } from './uploads'
+import { filesOf, isImage } from './files'
 import './mascot.js'
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
 import '@fontsource-variable/inter/index.css'
@@ -11,18 +13,33 @@ import {
   ArrowUp,
   Globe,
   Zap,
+  Images,
+  Camera,
+  FilePlus,
+  Sparkles,
   Paperclip,
   ChevronDown,
 } from 'lucide'
-import { el, historyRow, attachment, message } from './render'
+import { el, historyRow, message } from './render'
 import { intent } from './intent'
 const $ = (s) => document.querySelector(s)
 for (const i of document.querySelectorAll('i'))
   i.replaceWith(
     createElement(
-      { PanelLeft, Plus, X, ArrowUp, Globe, Zap, Paperclip, ChevronDown }[
-        i.dataset.icon
-      ],
+      {
+        Images,
+        Camera,
+        FilePlus,
+        Sparkles,
+        PanelLeft,
+        Plus,
+        X,
+        ArrowUp,
+        Globe,
+        Zap,
+        Paperclip,
+        ChevronDown,
+      }[i.dataset.icon],
     ),
   )
 const input = $('textarea'),
@@ -30,15 +47,17 @@ const input = $('textarea'),
   log = $('#log'),
   dialog = $('dialog'),
   mode = $('#mode'),
-  task = $('#task'),
-  picker = $('input[type=file]'),
-  preview = $('#preview')
+  task = $('#task')
 const notice = (t) => ($('[role=status]').textContent = t)
 let chats = [],
   current,
-  file,
   busy = false,
   db
+const uploads = setupUploads({
+  notice,
+  history: () => current?.messages || [],
+  busy: () => busy,
+})
 const request = indexedDB.open('meme', 1)
 request.onupgradeneeded = () =>
   request.result.createObjectStore('chats', { keyPath: 'id' })
@@ -112,7 +131,7 @@ function openChat(c) {
   dialog.close()
   input.value = ''
   resize()
-  setFile()
+  uploads.clear()
   notice('')
   task.value = 'auto'
   mode.value = c?.mode || 'quick'
@@ -143,43 +162,6 @@ document
   }
   $('#examples').append(b)
 })
-function setFile(f) {
-  file = f
-  picker.value = ''
-  preview.hidden = !f
-  preview.replaceChildren()
-  if (f) preview.append(attachment(f), ' ×')
-}
-preview.onclick = () => {
-  setFile()
-  notice('')
-}
-$('#attach').onclick = () => picker.click()
-picker.onchange = () => {
-  const f = picker.files[0]
-  if (!f) return
-  if (
-    !picker.accept.split(',').includes(f.type) ||
-    !f.size ||
-    f.size > 3145728
-  ) {
-    picker.value = ''
-    return notice('JPG, PNG, WebP, PDF 파일을 3MB 이하로 첨부해 주세요.')
-  }
-  const reader = new FileReader()
-  reader.onload = () => {
-    if (picker.files[0] === f) {
-      setFile({ name: f.name, data: reader.result })
-      task.value = 'auto'
-      notice('첨부는 이 브라우저에 저장되고 대화와 함께 API로 전송됩니다.')
-    }
-  }
-  reader.onerror = () => {
-    picker.value = ''
-    notice('파일을 읽지 못했습니다.')
-  }
-  reader.readAsDataURL(f)
-}
 function resize() {
   input.style.height = 'auto'
   input.style.height = Math.min(140, input.scrollHeight) + 'px'
@@ -198,25 +180,26 @@ form.onsubmit = (e) => {
 async function submit(retry) {
   if (busy) return
   const old = current?.messages || []
+  if (uploads.reading) return notice('첨부 파일을 준비하는 중입니다.')
+  const files = uploads.files
   const question = retry
     ? old.at(-2)
     : {
         role: 'user',
-        content: input.value.trim() || (file ? '첨부 자료를 분석해 줘.' : ''),
-        file,
+        content:
+          input.value.trim() || (files.length ? '첨부 자료를 분석해 줘.' : ''),
+        files,
+        attachmentOnly: !input.value.trim(),
         task: task.value,
       }
-  if (picker.files.length) return notice('첨부 파일을 읽는 중입니다.')
   if (!question.content) return input.focus()
   const messages = [...(retry ? old.slice(0, -2) : old), question]
-  if (
-    messages.reduce((sum, m) => sum + (m.file?.data.length || 0), 0) > 4194328
-  )
-    return notice(
-      '대화의 첨부 합계가 3MB를 넘었습니다. 새 대화를 시작해 주세요.',
-    )
-  const tool = intent(question.content, question.task, question.file)
-  if (question.file && ['photos', 'draw'].includes(tool))
+  const attached = filesOf(question).length > 0
+  const tool = intent(question.content, question.task, attached)
+  const vision =
+    !['photos', 'draw'].includes(tool) &&
+    messages.some((m) => filesOf(m).some(isImage))
+  if (attached && ['photos', 'draw'].includes(tool))
     return notice('파일 분석에는 자동 모드를 선택해 주세요.')
   if (
     tool === 'draw' &&
@@ -224,42 +207,41 @@ async function submit(retry) {
   )
     return
   busy = true
+  form.setAttribute('aria-busy', 'true')
   const controls = document.querySelectorAll(
     'header button,form button,textarea,select',
   )
   controls.forEach((b) => (b.disabled = true))
   render(messages)
-  notice(
-    {
-      photos: '정보를 검색하고 있습니다',
-      web: '정보를 검색하고 있습니다',
-      draw: '이미지를 생성하고 있습니다',
-    }[tool] || '답변을 작성하고 있습니다…',
-  )
+  const status = vision
+    ? '이미지를 분석하고 있습니다'
+    : {
+        photos: '정보를 검색하고 있습니다',
+        web: '정보를 검색하고 있습니다',
+        draw: '이미지를 생성하고 있습니다',
+      }[tool] || '답변을 작성하고 있습니다…'
+  notice(attached ? '업로드 준비 중…' : status)
+  if (vision) {
+    const cat = el('span', '', 'cat-state watching')
+    log.lastElementChild.after(cat)
+    log.scrollTop = log.scrollHeight
+  }
+  let completed = false
   try {
-    const response = await fetch('/.netlify/functions/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(62000),
-      body: JSON.stringify({
-        messages: messages.map(({ role, content, file }) => ({
-          role,
-          content,
-          file,
+    const data = await sendRequest(
+      {
+        messages: messages.map((m) => ({
+          role: m.role,
+          content: m.content,
+          files: filesOf(m).map(({ data }) => ({ data })),
         })),
         mode: mode.value,
         task: tool,
-      }),
-    })
-    const data = await response.json().catch(() => null)
-    if (!response.ok || !data?.answer)
-      throw Error(
-        data?.message ||
-          { 429: '요청 한도를 초과했습니다.', 504: '시간이 초과되었습니다.' }[
-            response.status
-          ] ||
-          '서버 응답 오류입니다. 다시 시도해 주세요.',
-      )
+      },
+      notice,
+      status,
+    )
+    completed = true
     current = {
       id: current?.id || crypto.randomUUID(),
       time: Date.now(),
@@ -275,7 +257,7 @@ async function submit(retry) {
     if (!retry) {
       input.value = ''
       resize()
-      setFile()
+      uploads.clear()
       task.value = 'auto'
     }
   } catch (e) {
@@ -288,8 +270,14 @@ async function submit(retry) {
     )
   } finally {
     busy = false
+    form.removeAttribute('aria-busy')
     controls.forEach((b) => (b.disabled = false))
     render(current?.messages)
+    if (completed && vision) {
+      const cat = el('span', '', 'cat-state waving')
+      log.lastElementChild.prepend(cat)
+      setTimeout(() => cat.remove(), 3200)
+    }
     input.focus()
   }
 }
