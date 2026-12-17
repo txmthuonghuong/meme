@@ -156,3 +156,45 @@ test('복수 첨부와 이전 대화의 파일을 순서대로 전달하고 형�
     /3MB/,
   )
 })
+
+test('베트남 시장 조사, 번역, 내부 자료의 검색 정책', async () => {
+  const { intent } = await import('./src/intent.js')
+  const { examples } = await import('./src/business.js')
+  assert.deepEqual(
+    examples.map(([, , q]) => intent(q, 'auto')),
+    ['web', 'web', 'web', 'auto'],
+  )
+  for (const q of [
+    '베트남 커피 시장 규모',
+    'Phân tích thị trường cà phê',
+    'Vietnam retail market share',
+  ])
+    assert.equal(intent(q, 'auto'), 'web')
+  assert.equal(
+    intent('첨부 자료만 사용해서 경쟁사를 비교해 줘', 'auto', true),
+    'auto',
+  )
+  assert.equal(intent('Translate the latest price list', 'auto'), 'auto')
+})
+test('VND 매출 합계와 비용 차이, 잘못된 데이터 처리', async () => {
+  const { summarizeSales } = await import('./netlify/lib/vietnam.mjs')
+  const header = 'city,revenue_vnd,cost_vnd\n'
+  assert.deepEqual(
+    JSON.parse(
+      summarizeSales(header + 'Hà Nội,120000,100000\nĐà Nẵng,80000,50000'),
+    ),
+    {
+      rows: 2,
+      revenue_vnd: '200000',
+      cost_vnd: '150000',
+      difference_vnd: '50000',
+      difference_pct_of_revenue: 25,
+    },
+  )
+  assert.equal(
+    JSON.parse(summarizeSales(header + 'A,0,100')).difference_pct_of_revenue,
+    null,
+  )
+  assert.equal(summarizeSales(header + 'A,12.5,200'), '')
+  assert.equal(summarizeSales('revenue_usd,cost_vnd\n10,21000'), '')
+})

@@ -142,7 +142,7 @@ h1:after {
   transform: rotate(-3deg);
   margin: 0.9em 0 0 3px;
 }
-#hero :is(.mascot, #muse) {
+#hero #muse {
   width: 43%;
   mix-blend-mode: multiply;
   height: auto;
@@ -456,7 +456,7 @@ a {
     padding: 13px;
     min-height: 90px;
   }
-  #hero :is(.mascot, #muse) {
+  #hero #muse {
     width: 46%;
   }
 }
@@ -478,7 +478,7 @@ a {
     text-align: center;
     gap: 15px;
   }
-  #hero :is(.mascot, #muse) {
+  #hero #muse {
     width: min(63%, 31vh);
   }
   h1 {
@@ -557,7 +557,7 @@ a {
   #hero {
     padding: 0 0 2vh;
   }
-  #hero :is(.mascot, #muse) {
+  #hero #muse {
     max-width: 42vh;
   }
   #examples {
@@ -580,7 +580,7 @@ a {
   #intro {
     margin-bottom: auto;
   }
-  #hero :is(.mascot, #muse) {
+  #hero #muse {
     width: min(70%, 34vh);
   }
 }
@@ -607,7 +607,7 @@ a {
   order: 1;
 }
 @media (max-height: 640px) and (max-width: 720px) {
-  #hero :is(.mascot, #muse) {
+  #hero #muse {
     width: 26vh;
   }
   #hero {
@@ -622,25 +622,6 @@ a {
   #intro {
     margin-bottom: 12px;
   }
-}
-#characters {
-  display: flex;
-  gap: 18px;
-  margin: 20px 0;
-  padding: 14px;
-  border: 1px solid #cdcabb;
-  border-radius: 12px;
-}
-#characters legend {
-  font-size: 13px;
-  font-weight: 650;
-}
-#characters input {
-  accent-color: var(--blue);
-  margin: 0;
-}
-#characters label {
-  cursor: pointer;
 }
 dialog[open] {
   animation: drawer 0.22s ease-out;

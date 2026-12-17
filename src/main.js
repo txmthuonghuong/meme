@@ -1,6 +1,6 @@
 import { setupUploads, sendRequest } from './uploads'
 import { filesOf, isImage } from './files'
-import './mascot.js'
+import { examples } from './business.js'
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
 import '@fontsource-variable/inter/index.css'
 import '@fontsource/caveat/latin-600.css'
@@ -141,24 +141,22 @@ function openChat(c) {
 document
   .querySelectorAll('.fresh')
   .forEach((b) => (b.onclick = () => openChat()))
-;[
-  ['논리적 사고', 'deep', '다음 주장의 전제와 논리적 오류를 분석해 줘. '],
-  ['학술 연구', 'deep', '다음 주제의 주요 논문과 연구 한계를 정리해 줘. '],
-  ['창의적 글쓰기', 'creative', '다음 소재로 짧은 이야기를 써 줘. '],
-  [
-    '번역 및 언어 학습',
-    'quick',
-    '다음 문장을 번역하고 주요 표현을 설명해 줘. ',
-  ],
-].forEach(([title, value, prompt], i) => {
+examples.forEach(([title, value, prompt], i) => {
   const b = el('button')
   b.append(el('small', '0' + (i + 1) + '.'), el('strong', title), el('span'))
   b.onclick = () => {
     mode.value = value
     task.value = 'auto'
-    input.value = prompt
+    const field = prompt.match(/\[[^\]]+\]/)
+    const original = examples.some(([, , example]) => example === input.value)
+      ? ''
+      : input.value.trim()
+    input.value =
+      original && field ? prompt.replace(field[0], () => original) : prompt
     resize()
     input.focus()
+    if (field && !original)
+      input.setSelectionRange(field.index, field.index + field[0].length)
   }
   $('#examples').append(b)
 })
@@ -193,6 +191,10 @@ async function submit(retry) {
         task: task.value,
       }
   if (!question.content) return input.focus()
+  if (examples.some(([, , prompt]) => question.content === prompt)) {
+    notice('대괄호 안에 분석할 대상이나 번역할 원문을 입력해 주세요.')
+    return input.focus()
+  }
   const messages = [...(retry ? old.slice(0, -2) : old), question]
   const attached = filesOf(question).length > 0
   const tool = intent(question.content, question.task, attached)
@@ -221,12 +223,6 @@ async function submit(retry) {
         draw: '이미지를 생성하고 있습니다',
       }[tool] || '답변을 작성하고 있습니다…'
   notice(attached ? '업로드 준비 중…' : status)
-  if (vision) {
-    const cat = el('span', '', 'cat-state watching')
-    log.lastElementChild.after(cat)
-    log.scrollTop = log.scrollHeight
-  }
-  let completed = false
   try {
     const data = await sendRequest(
       {
@@ -241,7 +237,6 @@ async function submit(retry) {
       notice,
       status,
     )
-    completed = true
     current = {
       id: current?.id || crypto.randomUUID(),
       time: Date.now(),
@@ -273,11 +268,6 @@ async function submit(retry) {
     form.removeAttribute('aria-busy')
     controls.forEach((b) => (b.disabled = false))
     render(current?.messages)
-    if (completed && vision) {
-      const cat = el('span', '', 'cat-state waving')
-      log.lastElementChild.prepend(cat)
-      setTimeout(() => cat.remove(), 3200)
-    }
     input.focus()
   }
 }

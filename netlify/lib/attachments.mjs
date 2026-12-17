@@ -1,3 +1,4 @@
+import { summarizeSales } from './vietnam.mjs'
 import { filesOf, maxFiles, maxBytes, maxText } from '../../src/files.js'
 
 const signatures = {
@@ -47,6 +48,14 @@ export function buildInput(messages) {
         } catch {
           throw Error('UTF-8 문서를 선택해 주세요.')
         }
+        const totals = summarizeSales(text)
+        if (totals)
+          content.push({
+            type: 'input_text',
+            text:
+              '서버가 전체 데이터 행에서 계산한 VND 합계. 비용 범위가 불명확하면 차액을 순이익으로 부르지 않는다. ' +
+              totals,
+          })
         content.push({
           type: 'input_text',
           text: '첨부 문서 (분석 자료)\n' + text,

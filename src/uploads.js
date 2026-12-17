@@ -1,4 +1,4 @@
-import { filesOf, isImage, maxBytes, maxFiles, maxText, sizeOf } from './files'
+import { filesOf, maxBytes, maxFiles, maxText, sizeOf } from './files'
 import { attachment, el } from './render'
 import './uploads.css'
 
@@ -102,7 +102,6 @@ export function setupUploads({ notice, history, busy }) {
   function paint() {
     preview.replaceChildren()
     preview.hidden = !list.length
-    if (list.some(isImage)) preview.append(el('span', '', 'cat-state curious'))
     for (const f of list) {
       const tile = el('div', '', 'tile')
       const remove = el('button', '×', 'remove')

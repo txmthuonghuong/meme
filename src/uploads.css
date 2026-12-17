@@ -140,121 +140,7 @@ button.zoom {
   border-radius: 50%;
   padding: 10px;
 }
-.cat-state {
-  display: block;
-  width: 84px;
-  aspect-ratio: 3/2;
-  flex: none;
-  position: relative;
-  mix-blend-mode: multiply;
-  pointer-events: none;
-}
-.cat-state::before,
-.cat-state::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: url('/cat.webp') center/contain no-repeat;
-}
-.cat-state::before {
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-}
-.curious,
-.watching {
-  transform: scaleX(-1);
-}
-.cat-state.curious::before,
-.cat-state.watching::before {
-  clip-path: polygon(
-    39% 0,
-    100% 0,
-    100% 100%,
-    0 100%,
-    0 54%,
-    12% 54%,
-    31% 38%,
-    39% 27%
-  );
-}
-.curious::after,
-.watching::after {
-  transform-origin: 26% 43%;
-  clip-path: polygon(0 0, 42% 0, 42% 22%, 37% 35%, 27% 49%, 12% 59%, 0 59%);
-  animation: tilt 0.8s ease-in-out both;
-}
-.cat-state.watching {
-  width: 110px;
-  transform: rotate(20deg);
-  margin: 16px 4% 18px auto;
-}
-.watching::after {
-  animation: observe 2s ease-in-out infinite;
-}
-.cat-state.waving {
-  float: right;
-  margin: 0 10px 0 12px;
-}
-.cat-state.waving::before {
-  clip-path: polygon(
-    0 0,
-    79% 0,
-    79% 23%,
-    84% 31%,
-    83% 47%,
-    100% 57%,
-    100% 100%,
-    0 100%
-  );
-}
-.waving::after {
-  clip-path: polygon(
-    79% 0,
-    100% 0,
-    100% 57%,
-    86% 57%,
-    82% 48%,
-    86% 32%,
-    79% 22%
-  );
-  transform-origin: 88% 52%;
-  animation: wag 0.55s ease-in-out 5;
-}
-@keyframes tilt {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-  50% {
-    transform: rotate(13deg);
-  }
-}
-@keyframes observe {
-  0%,
-  100% {
-    transform: rotate(2deg);
-  }
-  50% {
-    transform: rotate(9deg);
-  }
-}
-@keyframes wag {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-  50% {
-    transform: rotate(13deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cat-state::after {
-    animation: none !important;
-  }
-}
 @media (max-width: 720px) {
-  #preview .cat-state {
-    width: 58px;
-  }
   .zoom img.thumb {
     width: 68px;
     height: 64px;
@@ -289,7 +175,7 @@ form[aria-busy='true'] #preview {
   z-index: 1;
 }
 @media (max-width: 720px) and (max-height: 760px) {
-  main:has(#preview:not([hidden])) #hero :is(.mascot, #muse) {
+  main:has(#preview:not([hidden])) #hero #muse {
     width: 20vh;
   }
 }
